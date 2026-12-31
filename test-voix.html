@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test de la voix</title>
+<style>body{font:18px/1.5 system-ui;margin:0 auto;max-width:480px;padding:16px}button{width:100%;padding:18px;font-size:18px;margin:8px 0;border-radius:12px;border:0;background:#ffc400}pre{white-space:pre-wrap;background:#eee;padding:12px;border-radius:10px;font-size:14px}</style>
+<h2>Test de la voix du téléphone</h2>
+<button id="v">1. Tester la voix</button>
+<button id="d">2. Voix dans 10 secondes (ne plus toucher)</button>
+<button id="b">3. Tester la clochette</button>
+<pre id="j"></pre>
+<p>Envoyez une capture de cet écran après les trois essais.</p>
+<script>
+var j=document.getElementById('j');function log(t){j.textContent+=t+'\n'}
+var ok='speechSynthesis' in window;
+log('Voix disponible dans ce navigateur : '+(ok?'oui':'NON'));
+function voix(){if(ok)log('Voix installées : '+speechSynthesis.getVoices().length+' (françaises : '+speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)}).length+')')}
+if(ok){setTimeout(voix,1500)}
+function dire(nom){if(!ok)return;var u=new SpeechSynthesisUtterance('Ceci est un essai du rappel vocal.');u.lang='fr-FR';
+var parti=false;u.onstart=function(){parti=true;log(nom+' : la voix a démarré')};u.onend=function(){log(nom+' : terminé')};u.onerror=function(e){parti=true;log(nom+' : ERREUR '+e.error)};
+speechSynthesis.speak(u);setTimeout(function(){if(!parti)log(nom+' : aucune réponse du moteur vocal')},5000)}
+document.getElementById('v').onclick=function(){dire('Essai 1')};
+document.getElementById('d').onclick=function(){log('Attendez 10 secondes…');setTimeout(function(){dire('Essai 2')},10000)};
+document.getElementById('b').onclick=function(){try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+.6);log('Essai 3 : clochette envoyée')}catch(e){log('Essai 3 : ERREUR '+e.message)}};
+log(navigator.userAgent);
+</script>
